@@ -223,13 +223,18 @@ Le backend utilise deux stages officiels `node:22.23.3-alpine3.24` : installatio
 `npm ci --omit=dev` avec Python/make/g++ dans le stage dependencies, puis copie
 des seuls modules et fichiers applicatifs dans le runtime. npm, npx et Yarn sont
 retires du runtime ; aucun outil de compilation n'est copie. Les deux stages
-utilisent musl sur la meme version Alpine. better-sqlite3 et Sharp sont verifies
+utilisent musl sur la meme version Alpine. Les deux stages imposent au minimum
+`musl` / `musl-utils` `1.2.6-r3` et `zlib` `1.3.2-r1` depuis les repositories
+Alpine 3.24 pour corriger respectivement CVE-2026-107891 et CVE-2026-85091.
+better-sqlite3 et Sharp sont verifies
 par creation/lecture SQLite et redimensionnement d'image dans les images finales.
 
 Le frontend garde un build Node `22.23.3-trixie` et utilise
-`nginx:1.30.5-alpine3.24` pour servir le bundle. Seuls `libexpat` et `pcre2` sont
-mis a jour depuis les repositories de cette branche Alpine pour les correctifs
-posterieurs a la base. La configuration Nginx, le port 80, le proxy API et le
+`nginx:1.30.6-alpine3.24` pour servir le bundle. `brotli-libs`, `libexpat`,
+`libx11`, `pcre2` et `tiff` sont mis a jour depuis les repositories de cette
+branche Alpine pour les correctifs posterieurs a la base ; `musl`, `musl-utils`
+et `zlib` respectent les memes minimums que le backend. curl est retire du
+runtime. La configuration Nginx, le port 80, le proxy API et le
 fallback SPA restent identiques. VERSION, APP_REVISION et labels OCI sont
 propages par le launcher existant.
 
@@ -250,11 +255,16 @@ une strategie de maintenance des mises a jour dans un lot supply-chain distinct.
 The backend uses two official Node `22.23.3-alpine3.24` stages. Python/make/g++
 and `npm ci --omit=dev` stay in the dependency stage; only application modules
 and files are copied to the runtime. npm/npx/Yarn are removed. Both stages use
-the same musl/Alpine version, with SQLite and Sharp verified in the final images.
+the same musl/Alpine version. Both stages require at least `musl` / `musl-utils`
+`1.2.6-r3` and `zlib` `1.3.2-r1` from Alpine 3.24 repositories to fix
+CVE-2026-107891 and CVE-2026-85091 respectively. SQLite and Sharp are verified
+in the final images.
 
 The frontend build uses Node `22.23.3-trixie`, with Nginx
-`1.30.5-alpine3.24` serving the bundle. Targeted libexpat/pcre2 updates address
-fixes newer than the base. Nginx configuration, ports, proxy, SPA fallback,
+`1.30.6-alpine3.24` serving the bundle. Targeted brotli-libs/libexpat/libx11/pcre2/tiff
+updates address fixes newer than the base; musl, musl-utils and zlib use the same
+minimum versions as the backend. curl is removed from the runtime.
+Nginx configuration, ports, proxy, SPA fallback,
 version metadata and volume permissions remain unchanged. amd64 and emulated
 arm64 builds/runtime tests are performed with Podman. The Dockerfiles and
 Compose remain compatible with Docker/Synology; physical NAS hardware is not

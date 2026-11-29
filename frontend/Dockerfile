@@ -24,7 +24,9 @@ FROM nginx:1.30.6-alpine3.24
 
 # Targeted fixes newer than the base image; retain all runtime package scanning.
 RUN apk del --no-network curl \
-    && apk add --no-cache --upgrade brotli-libs libexpat libx11 pcre2 tiff
+    && apk add --no-cache --upgrade \
+        'musl>=1.2.6-r3' 'musl-utils>=1.2.6-r3' 'zlib>=1.3.2-r1' \
+        brotli-libs libexpat libx11 pcre2 tiff
 
 ARG APP_VERSION
 ARG APP_REVISION=development
