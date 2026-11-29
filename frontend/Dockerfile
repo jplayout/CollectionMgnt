@@ -20,12 +20,13 @@ COPY frontend/src ./src
 
 RUN test -n "$APP_VERSION" && npm run build
 
-FROM nginx:1.30.6-alpine3.24
+FROM nginx:1.30.7-alpine3.24
 
 # Targeted fixes newer than the base image; retain all runtime package scanning.
 RUN apk del --no-network curl \
     && apk add --no-cache --upgrade \
         'musl>=1.2.6-r3' 'musl-utils>=1.2.6-r3' 'zlib>=1.3.2-r1' \
+        'libxml2>=2.13.9-r5' 'libxslt>=1.1.43-r4' \
         brotli-libs libexpat libx11 pcre2 tiff
 
 ARG APP_VERSION

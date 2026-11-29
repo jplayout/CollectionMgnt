@@ -230,11 +230,12 @@ better-sqlite3 et Sharp sont verifies
 par creation/lecture SQLite et redimensionnement d'image dans les images finales.
 
 Le frontend garde un build Node `22.23.3-trixie` et utilise
-`nginx:1.30.6-alpine3.24` pour servir le bundle. `brotli-libs`, `libexpat`,
+`nginx:1.30.7-alpine3.24` pour servir le bundle. `brotli-libs`, `libexpat`,
 `libx11`, `pcre2` et `tiff` sont mis a jour depuis les repositories de cette
 branche Alpine pour les correctifs posterieurs a la base ; `musl`, `musl-utils`
-et `zlib` respectent les memes minimums que le backend. curl est retire du
-runtime. La configuration Nginx, le port 80, le proxy API et le
+et `zlib` respectent les memes minimums que le backend. Le runtime impose aussi
+`libxml2>=2.13.9-r5` et `libxslt>=1.1.43-r4` pour leurs correctifs de securite.
+curl est retire du runtime. La configuration Nginx, le port 80, le proxy API et le
 fallback SPA restent identiques. VERSION, APP_REVISION et labels OCI sont
 propages par le launcher existant.
 
@@ -261,9 +262,10 @@ CVE-2026-107891 and CVE-2026-85091 respectively. SQLite and Sharp are verified
 in the final images.
 
 The frontend build uses Node `22.23.3-trixie`, with Nginx
-`1.30.6-alpine3.24` serving the bundle. Targeted brotli-libs/libexpat/libx11/pcre2/tiff
+`1.30.7-alpine3.24` serving the bundle. Targeted brotli-libs/libexpat/libx11/pcre2/tiff
 updates address fixes newer than the base; musl, musl-utils and zlib use the same
-minimum versions as the backend. curl is removed from the runtime.
+minimum versions as the backend. The runtime also requires `libxml2>=2.13.9-r5`
+and `libxslt>=1.1.43-r4` for their security fixes. curl is removed from the runtime.
 Nginx configuration, ports, proxy, SPA fallback,
 version metadata and volume permissions remain unchanged. amd64 and emulated
 arm64 builds/runtime tests are performed with Podman. The Dockerfiles and
