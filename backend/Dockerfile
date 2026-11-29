@@ -1,12 +1,18 @@
 FROM node:22.23.3-alpine3.24 AS dependencies
 
-RUN apk add --no-cache python3 make g++
+# Keep both stages on patched musl/zlib revisions from the same Alpine branch.
+RUN apk add --no-cache --upgrade \
+    'musl>=1.2.6-r3' 'musl-utils>=1.2.6-r3' 'zlib>=1.3.2-r1' \
+    python3 make g++
 
 WORKDIR /app
 COPY backend/package*.json ./
 RUN npm ci --omit=dev
 
 FROM node:22.23.3-alpine3.24 AS runtime
+
+RUN apk add --no-cache --upgrade \
+    'musl>=1.2.6-r3' 'musl-utils>=1.2.6-r3' 'zlib>=1.3.2-r1'
 
 # Package managers are build tools, not runtime dependencies of this application.
 RUN rm -rf /usr/local/lib/node_modules /opt/yarn-v* \
